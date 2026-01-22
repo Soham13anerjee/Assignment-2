@@ -3,21 +3,14 @@ import { useData } from '../state/DataContext';
 import { Link } from 'react-router-dom';
 
 function Items() {
-  const { items, fetchItems } = useData();
+  const { items, fetchItems, error } = useData();
 
   useEffect(() => {
-    let active = true;
-
-    // Intentional bug: setState called after component unmount if request is slow
-    fetchItems().catch(console.error);
-
-    // Clean‑up to avoid memory leak (candidate should implement)
-    return () => {
-      active = false;
-    };
+    fetchItems();
   }, [fetchItems]);
 
-  if (!items.length) return <p>Loading...</p>;
+  if (error) return <p style={{color: 'red'}}>Error: {error}</p>;
+  if (!items || items.length === 0) return <p>Loading...</p>;
 
   return (
     <ul>
